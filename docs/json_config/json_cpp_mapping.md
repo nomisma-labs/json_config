@@ -76,6 +76,10 @@ to populate an existing candidate whose initial values should be preserved.
 Conversion failures propagate the converter's exceptions. Validation is a
 separate call.
 
+A `nom::config_path` field reads a JSON string through the C++ path constructor,
+which expands a leading home directory. Writing emits the stored path.
+See the [path mapping example](../../tests/unit/mapping/config_path_test.cxx).
+
 ## Required, defaulted, and optional fields
 
 Each member has its own presence policy:

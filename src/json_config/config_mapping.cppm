@@ -70,6 +70,16 @@ export namespace nom
         }
     } // namespace detail
 
+    template <typename Json> void from_json(const Json& document, config_path& destination)
+    {
+        destination = config_path(document.template get<std::string>());
+    }
+
+    template <typename Json> void to_json(Json& document, const config_path& source)
+    {
+        document = source.path;
+    }
+
     template <typename Json, typename Value> void from_json(const Json& document, cfg_defaulted<Value>& destination)
     {
         if (!document.is_null())
