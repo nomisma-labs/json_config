@@ -17,4 +17,4 @@ nom_lib(json_config IMPORT_STD
 # Keep diagnostic paths available in our converters and source/package consumers.
 target_compile_definitions(json_config PUBLIC JSON_DIAGNOSTICS=1)
 
-nom_install_package(TARGETS json_config DEPENDENCIES "base 0.8" nlohmann_json Boost)
+nom_install_package(TARGETS json_config DEPENDENCIES "base 0.9" nlohmann_json Boost)

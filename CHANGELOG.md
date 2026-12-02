@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-02
+
+- Use `base` v0.9.0 for source and installed-package consumers.
+
 ## [0.9.0] - 2026-12-02
 
 - Map `nom::cfg_path` to JSON strings with `base` v0.8.0.
