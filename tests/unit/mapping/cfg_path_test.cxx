@@ -8,22 +8,22 @@
 import std;
 import nom.json_config;
 
-namespace config_path_test
+namespace cfg_path_test
 {
     struct capture_config
     {
-        nom::config_path destination;
+        nom::cfg_path destination;
     };
 
     NOM_JCONFIG(capture_config, destination)
-} // namespace config_path_test
+} // namespace cfg_path_test
 
 TEST_CASE("JSON path fields use the C++ home-prefix expansion")
 {
     const std::string spelling = "~//capture/../trades/";
-    const nom::config_path expected{spelling};
+    const nom::cfg_path expected{spelling};
     const nlohmann::json input = {{"destination", spelling}};
-    const auto config = input.get<config_path_test::capture_config>();
+    const auto config = input.get<cfg_path_test::capture_config>();
     REQUIRE(config.destination.path == expected.path);
     const nlohmann::json written = config;
     REQUIRE(written.at("destination") == expected.path);
@@ -32,14 +32,14 @@ TEST_CASE("JSON path fields use the C++ home-prefix expansion")
 TEST_CASE("An unknown account spelling survives a JSON round-trip")
 {
     const nlohmann::json input = "~no-such-nomisma-test-account/capture";
-    const auto path = input.get<nom::config_path>();
+    const auto path = input.get<nom::cfg_path>();
     const nlohmann::json written = path;
     REQUIRE(written == input);
 }
 
 TEST_CASE("A non-string JSON value leaves an existing configuration path intact")
 {
-    nom::config_path path{"capture/original.gz"};
+    nom::cfg_path path{"capture/original.gz"};
     const nlohmann::json invalid = 17;
     REQUIRE_THROWS_AS(invalid.get_to(path), nlohmann::json::type_error);
     const std::string& value = path;
