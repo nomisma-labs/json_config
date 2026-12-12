@@ -7,7 +7,7 @@ include(cmake/kit/std_modules.cmake)
 
 # The version lives only here; releases are tagged v<version> (docs/kit/build.md#versioning).
 project(json_config
-    VERSION 0.9.3
+    VERSION 0.9.4
     DESCRIPTION "JSON-based application configuration library for Nomisma"
     LANGUAGES CXX)
 

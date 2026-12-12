@@ -5,15 +5,15 @@ configs, load and map them to C++, validate startup, run CTest checks, and insta
 the application and generated configs. The linked consumer tests also demonstrate
 using the library through its installed CMake package.
 
-Startup remains in [main.cpp](main.cpp): parse config arguments, load and validate
+Startup remains in [main.cpp][main]: parse config arguments, load and validate
 the config, then initialize the application or exit through `--check-config`.
-See [md_capture](../md_capture/README.md) for a comprehensive config example that
+See [md_capture][md-capture] for a comprehensive config example that
 illustrates the jcfg language.
 
 ## Build
 
 Run all commands in this README from the repository root. Follow the shared
-[toolchain requirements](../../docs/kit/build.md#toolchain), then:
+[toolchain requirements][toolchain], then:
 
 ```bash
 cmake --preset dev
@@ -27,7 +27,7 @@ collected into `build/dev/config/config_workflow_example/`. The build also gener
 
 ## Config structure
 
-[main.cpp](main.cpp) defines `app_config`, maps its members using `NOM_JCONFIG`,
+[main.cpp][main] defines `app_config`, maps its members using `NOM_JCONFIG`,
 and implements the root `validate()` protocol.
 
 | Field | C++ type | Default / constraint |
@@ -42,7 +42,7 @@ re-exports their format-independent module. All fields are defaulted or
 optional, so loading an empty JSON object succeeds. If config lookup finds no
 file, these C++ defaults also support hard-wired initialization.
 
-The ordinary [config_workflow_example.json](config/config_workflow_example.json) supplies the three
+The ordinary [config_workflow_example.json][config-workflow-example] supplies the three
 defaulted values. The simulated application prints the timeout after initialization;
 `enabled` and `interface_name` illustrate mapping and are not used by its behavior.
 
@@ -85,16 +85,16 @@ Adjacent forms such as `--config=FILE` and `--set=/timeout_s=20` are also accept
 Unrecognized arguments print usage and exit with status 1. Config errors print
 their loading stage and exit with status 1; for example, setting `/timeout_s=0`
 fails root validation. The app has no application-specific options.
-See [app/config binding](../../docs/json_config/app_config_binding.md) for lookup
+See [app/config binding][binding] for lookup
 precedence, environment selection, runtime variables, and override rules.
 
 ## Generated sections and CMake tests
 
-The [jcfg source](config/config_workflow_example_jcfg.json) defines `dev`, which imports
+The [jcfg source][config-workflow-example-jcfg] defines `dev`, which imports
 the ordinary JSON file, and `prod`, which extends `dev` and changes `endpoint` to
 `https://example.test/production-feed` and `timeout_s` to `30`.
 
-[CMakeLists.txt](CMakeLists.txt) registers generation and generated-config tests:
+[CMakeLists.txt][cmake] registers generation and generated-config tests:
 
 ```cmake
 nom_jcfg_generate(config_workflow_example SOURCE config_workflow_example_jcfg.json BUILD_WITH_APP)
@@ -137,10 +137,10 @@ the real executable. It checks each section's timeout, config-key lookup through
 `NOM_CONFIG_DIR`, runtime substitutions and overrides, C++ defaults, generated help,
 short aliases, and all three check modes before initialization.
 Mapping and validation errors must report their context and prevent
-startup. The [consumer tests](../../tests/integration/library_usage/README.md)
+startup. The [consumer tests][consumer]
 also exercise generated configs through source and installed-package usage.
 
-See [build-system integration](../../docs/json_config/build_system_integration.md)
+See [build-system integration][build-integration]
 for the helper API, aggregate config targets, cleanup, and installation.
 
 ## Install and run
@@ -158,3 +158,13 @@ NOM_CONFIG_DIR=../genconfig/prod build/dev/stage/bin/config_workflow_example --c
 The installed executable selects `../genconfig/prod/config_workflow_example.json` relative to
 its own directory. Loading this generated JSON needs neither Python nor the jcfg
 source files. Use a fresh staging prefix to avoid files left by earlier installs.
+
+[main]: main.cpp
+[md-capture]: ../md_capture/README.md
+[toolchain]: ../../docs/kit/build.md#toolchain
+[config-workflow-example]: config/config_workflow_example.json
+[binding]: ../../docs/json_config/app_config_binding.md
+[config-workflow-example-jcfg]: config/config_workflow_example_jcfg.json
+[cmake]: CMakeLists.txt
+[consumer]: ../../tests/integration/library_usage/README.md
+[build-integration]: ../../docs/json_config/build_system_integration.md

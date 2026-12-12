@@ -1,14 +1,14 @@
 # Implementation details using nlohmann/json
 
 This document describes the use of nlohmann/json for the
-[Nomisma mapping contract](json_cpp_mapping.md). The repository includes
+[Nomisma mapping contract][mapping]. The repository includes
 nlohmann/json 3.12.0.
 
 `<json_config/nlohmann_json.h>` includes the native library and is also included
 by `config.h`. It scopes a GCC 16 release-build `-Warray-bounds` workaround to
 nlohmann's diagnostic parent tracking; application warnings remain enabled.
 
-The [config types design note](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types_design.md) explains why the special
+The [config types design note][config-design] explains why the special
 types were introduced and how common C++ data is separated from JSON mapping.
 The `base` dependency's `nom.config_types` module owns the types; `nom.json_config`
 supplies their JSON converters and re-exports the common module.
@@ -83,7 +83,7 @@ recursively to wrappers and container elements.
 
 All common types have aliases in `nom::cfg_types`; both spellings name the same
 types. Standard-library aliases remain usable under their original names. The
-[type guide](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md) lists their definitions.
+[type guide][type-guide] lists their definitions.
 
 `cfg_defaulted<T>` and optional members apply the presence policies described
 below. Plain numeric types such as `int`, `unsigned`, and `double` are not enabled.
@@ -95,7 +95,7 @@ and `noexcept`. JSON conversion continues to use the checked converters.
 ## Mapping and custom converters
 
 Include `<json_config/config.h>` and import `nom.json_config`, as shown in the
-[usage example](json_cpp_mapping.md#declaring-a-config). Link the CMake target
+[usage example][declaring-a-config]. Link the CMake target
 `nom::json_config`. Its public dependency on `nom::config_types` supplies the
 common module. The installed `json_config` package finds the `base` package, which
 exports the common target; JSON consumers still need only `find_package(json_config)`.
@@ -119,7 +119,7 @@ types represented by a scalar or collection, write a converter using `at()`,
 `get_to()`, assignment, and other nlohmann/json facilities directly.
 
 For enums represented by strings, use
-[`NOM_JCONFIG_ENUM`](json_cpp_mapping.md#enum-mapping). It supplies both converters
+[`NOM_JCONFIG_ENUM`][enum-mapping]. It supplies both converters
 and the config-type registration. It uses exact matching and rejects unmapped
 values in both directions, rather than falling back to another enumerator.
 
@@ -148,7 +148,7 @@ converters also include the rejected value, for example:
 [json.exception.type_error.302] (/i1/ui) expected an integer, got 2.0
 ```
 
-This [nlohmann option](https://json.nlohmann.me/api/macros/json_diagnostics/)
+This [nlohmann option][nlohmann-option]
 adds one parent pointer per JSON value and some runtime overhead. Code exchanging
 JSON objects with config consumers must use the same diagnostic setting.
 
@@ -160,7 +160,7 @@ for a value that can be absent.
 The default wrapper is `nom::cfg_defaulted<T>`, an aggregate with a public
 `value` member and mutable and const `get()` accessors. With
 `using namespace nom::cfg_types;`, initialize it as `cfg_defaulted<cfg_int> timeout_s{5}`. The
-[usage example](json_cpp_mapping.md#declaring-a-config) combines all three policies.
+[usage example][declaring-a-config] combines all three policies.
 
 `cfg_defaulted<T>` implicitly converts to `T&` or `const T&` and provides mutable and
 const `operator->` and `operator*`. These operations are `constexpr` and `noexcept`
@@ -239,4 +239,12 @@ These checks live in this library's JSON converters, not in the common types.
 nlohmann/json invokes the same converters inside wrappers and containers; there
 is no separate conversion framework. Application-specific converters can add
 domain constraints. Keep source-value checks separate from the root
-[validate() protocol](json_cpp_mapping.md#validation-boundaries).
+[validate() protocol][validation-boundaries].
+
+[mapping]: json_cpp_mapping.md
+[config-design]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types_design.md
+[type-guide]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md
+[declaring-a-config]: json_cpp_mapping.md#declaring-a-config
+[enum-mapping]: json_cpp_mapping.md#enum-mapping
+[nlohmann-option]: https://json.nlohmann.me/api/macros/json_diagnostics/
+[validation-boundaries]: json_cpp_mapping.md#validation-boundaries

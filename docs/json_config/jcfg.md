@@ -59,13 +59,13 @@ application JSON. The array preserves section order.
 The `jcfg:` marker is reserved for instructions and placeholders; using it as
 literal application text is unsupported.
 
-See [app_jcfg.json](examples/stucture_config/app_jcfg.json) for an example with three
+See [app_jcfg.json][structure-app-jcfg] for an example with three
 sections: `common`, `ci`, and `prod`. Each section defines an application config,
 although writing its output file may be suppressed. A section usually represents
 an environment (e.g. ci, prod) or a use case (e.g. sim, perf).
 
-The same folder contains [app.json](examples/stucture_config/app.json), the default
-application config, and [symbol.json](examples/stucture_config/symbol.json), the
+The same folder contains [app.json][structure-app], the default
+application config, and [symbol.json][structure-symbol], the
 symbol list imported by `prod`.
 
 The structure follows these rules:
@@ -89,13 +89,13 @@ The structure follows these rules:
    only the current section and are not inherited. An explicit `jcfg.gen_file`
    selects its output filename; when omitted in a derived section, the filename
    is inherited from its parent. See
-   [output filenames](#output-filenames-default-inherited-and-explicit) for the
+   [output filenames][output-filenames] for the
    default naming rule. `jcfg.name`, `jcfg.extend`, and `jcfg.gen_file` are literal
    strings and do not support placeholders.
 4. **Property imports.** A jcfg-authored property value such as
    `"jcfg:import symbol.json"` imports JSON data at that property before merging
    it into the inherited/imported configuration. Imported ordinary JSON remains
-   literal data during generation. [Fragment imports](#import-a-fragment-of-a-json-file)
+   literal data during generation. [Fragment imports][import-fragment]
    select a value within a donor file.
 5. **Config generation.** `jcfg.generate` is a boolean that defaults to `true` for
    each section. Setting it to `false` suppresses that section's output file, while
@@ -133,20 +133,20 @@ generator invocation selects the actual output location.
 
 The examples introduce the mechanisms in this order:
 
-1. [In-place config with an explicit output name](#in-place-config-with-an-explicit-output-name)
-1. [Import a JSON config](#import-a-json-config)
-1. [Import a fragment of a JSON file](#import-a-fragment-of-a-json-file)
-1. [Output filenames: default, inherited and explicit](#output-filenames-default-inherited-and-explicit)
-1. [Extend a section](#extend-a-section)
-1. [Merge inherited and local parameters](#merge-inherited-and-local-parameters)
-1. [Merge several JSON files into an extended section](#merge-several-json-files-into-an-extended-section)
-1. [Delete a key and override a value](#delete-a-key-and-override-a-value)
-1. [Override with imported content](#override-with-imported-content)
-1. [Illustrate all basic mechanisms in one example](#complete-example)
+1. [In-place config with an explicit output name][in-place]
+1. [Import a JSON config][import-config]
+1. [Import a fragment of a JSON file][import-fragment]
+1. [Output filenames: default, inherited and explicit][output-filenames]
+1. [Extend a section][extend-a-section]
+1. [Merge inherited and local parameters][merge-parameters]
+1. [Merge several JSON files into an extended section][merge-files]
+1. [Delete a key and override a value][delete-override]
+1. [Override with imported content][import-override]
+1. [Illustrate all basic mechanisms in one example][complete-example]
 
 ### In-place config with an explicit output name
 
-The [app_jcfg.json](examples/mech_01_config/app_jcfg.json) example defines a complete
+The [app_jcfg.json][example-1-app-jcfg] example defines a complete
 application config directly in a single section. All application values are
 written in place alongside the section's `jcfg` metadata.
 
@@ -158,26 +158,26 @@ The source file uses the single-object form. Wrapping it in a one-element array
 would have the same meaning. Resolving the section produces one JSON object
 containing the application settings, with the `jcfg` metadata removed.
 `jcfg.generate` is omitted, so it defaults to `true`. The expected output is shown in
-[genconfig/app.json](examples/mech_01_config/genconfig/app.json).
+[genconfig/app.json][example-1-output].
 
 ### Import a JSON config
 
-In [app_jcfg.json](examples/mech_02_config/app_jcfg.json), the single `dev` section
+In [app_jcfg.json][example-2-app-jcfg], the single `dev` section
 has `jcfg.import` set to `"app.json"`. This is equivalent to `["app.json"]`; an
 array supports merging several whole JSON objects in order. Relative import paths
 are resolved from the jcfg source file's directory, so the input is the adjacent
-[app.json](examples/mech_02_config/app.json).
+[app.json][example-2-app].
 
 The section has no local application properties. Its expected output,
-[genconfig/app.json](examples/mech_02_config/genconfig/app.json), therefore contains
+[genconfig/app.json][example-2-output], therefore contains
 the same application data as the imported file. The source and output share a
 filename but live in different locations. The source is also a complete config
 that the application can use directly.
 
 ### Import a fragment of a JSON file
 
-[app_jcfg.json](examples/mech_03_config/app_jcfg.json) imports two arrays from
-[markets.json](examples/mech_03_config/markets.json), a donor containing separate
+[app_jcfg.json][example-3-app-jcfg] imports two arrays from
+[markets.json][example-3-markets], a donor containing separate
 `spot` and `perps` settings:
 
 | Destination property | Import instruction | Selected value |
@@ -195,7 +195,7 @@ After expanding generation placeholders, split the import argument (the text aft
 `jcfg:import`) at its first `:`. The colon is reserved and cannot appear in donor
 file paths; any later colons belong to the JSON Pointer.
 
-The pointer follows [JSON Pointer (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901).
+The pointer follows [JSON Pointer (RFC 6901)][rfc6901].
 `/spot/symbols/0` selects the first array element. In property names, `~1`
 represents `/` and `~0` represents `~`. A missing member or invalid array index
 is an error. The selected JSON value retains its type: an array stays an array,
@@ -203,10 +203,10 @@ and a string stays a string.
 
 The selected arrays become the property values before the local section is
 merged. The unrelated `perps` settings do not enter the application config.
-See [genconfig/app.json](examples/mech_03_config/genconfig/app.json).
+See [genconfig/app.json][example-3-output].
 
 Fragment imports are also useful for keeping generation-time values in a separate
-JSON map. In the same example, [values.json](examples/mech_03_config/values.json)
+JSON map. In the same example, [values.json][example-3-values]
 holds `log_level` and `timeout_s`. `jcfg:import values.json:/log_level` supplies
 `log.level`, while `jcfg:import values.json:/timeout_s` supplies `connection.timeout_s`.
 The generator copies these values into the output as a string and a number,
@@ -217,15 +217,15 @@ placeholders are resolved when the application loads the config.
 
 ### Output filenames: default, inherited and explicit
 
-[app_jcfg.json](examples/mech_04_config/app_jcfg.json) illustrates three naming
+[app_jcfg.json][example-4-app-jcfg] illustrates three naming
 cases. The default filename comes from the source filename: replace the
 `_jcfg.json` suffix with `.json`. Thus `app_jcfg.json` defaults to `app.json`.
 
 | Section | Filename rule | Expected output |
 |---|---|---|
-| `dev` | No `jcfg.gen_file`; use the source-derived default | [dev/app.json](examples/mech_04_config/genconfig/dev/app.json) |
-| `ci` | No `jcfg.gen_file`; inherit the parent's filename | [ci/app.json](examples/mech_04_config/genconfig/ci/app.json) |
-| `prod` | Explicit `jcfg.gen_file` is `capture.json` | [prod/capture.json](examples/mech_04_config/genconfig/prod/capture.json) |
+| `dev` | No `jcfg.gen_file`; use the source-derived default | [dev/app.json][example-4-dev] |
+| `ci` | No `jcfg.gen_file`; inherit the parent's filename | [ci/app.json][example-4-ci] |
+| `prod` | Explicit `jcfg.gen_file` is `capture.json` | [prod/capture.json][example-4-prod] |
 
 An explicit filename takes precedence over an inherited filename. Importing a
 file supplies application data; its filename does not change the section's output
@@ -234,22 +234,22 @@ their filenames differ.
 
 ### Extend a section
 
-In [app_jcfg.json](examples/mech_05_config/app_jcfg.json), `ci` extends `base`,
+In [app_jcfg.json][example-5-app-jcfg], `ci` extends `base`,
 and `prod` extends `ci`. Both derived sections contain only `jcfg` metadata.
 Their application settings and output filenames are inherited unchanged.
 
-Compare [base/app.json](examples/mech_05_config/genconfig/base/app.json),
-[ci/app.json](examples/mech_05_config/genconfig/ci/app.json), and
-[prod/app.json](examples/mech_05_config/genconfig/prod/app.json): all three have the
+Compare [base/app.json][example-5-base],
+[ci/app.json][example-5-ci], and
+[prod/app.json][example-5-prod]: all three have the
 same contents. Each derived section has exactly one parent, and that parent appears
 earlier in the source array.
 
 ### Merge inherited and local parameters
 
-[app_jcfg.json](examples/mech_06_config/app_jcfg.json) starts with a `base` config
+[app_jcfg.json][example-6-app-jcfg] starts with a `base` config
 and changes selected settings in `ci`. Compare
-[base/app.json](examples/mech_06_config/genconfig/base/app.json) with
-[ci/app.json](examples/mech_06_config/genconfig/ci/app.json):
+[base/app.json][example-6-base] with
+[ci/app.json][example-6-ci]:
 
 - `log.level` changes from `debug` to `warn`.
 - `log.file.name` changes to `ci.log`, while the inherited `rotationSize` remains.
@@ -263,9 +263,9 @@ unchanged, so other sections can still inherit the original values.
 
 ### Merge several JSON files into an extended section
 
-In [app_jcfg.json](examples/mech_07_config/app_jcfg.json), `ci` extends `base`,
-then imports [connection.json](examples/mech_07_config/connection.json) and
-[deployment.json](examples/mech_07_config/deployment.json), in that order.
+In [app_jcfg.json][example-7-app-jcfg], `ci` extends `base`,
+then imports [connection.json][example-7-connection] and
+[deployment.json][example-7-deployment], in that order.
 Local properties are applied last.
 
 The value of `connection.timeout_s` shows the precedence:
@@ -279,8 +279,8 @@ The value of `connection.timeout_s` shows the precedence:
 
 The final config keeps the address from `connection.json`, the log filename from
 `deployment.json`, and the local log level `error`. Other inherited values remain.
-See [base/app.json](examples/mech_07_config/genconfig/base/app.json) and
-[ci/app.json](examples/mech_07_config/genconfig/ci/app.json).
+See [base/app.json][example-7-base] and
+[ci/app.json][example-7-ci].
 
 This is still single inheritance: `ci` has one parent section. The import list
 adds ordinary JSON data sources to that inherited configuration. Consider that
@@ -294,7 +294,7 @@ structured, then multiple import can create a mess.
 
 ### Delete a key and override a value
 
-[app_jcfg.json](examples/mech_08_config/app_jcfg.json) applies two instructions
+[app_jcfg.json][example-8-app-jcfg] applies two instructions
 while merging `ci` into its inherited application config:
 
 - `log.file` has the value `"jcfg:delete"`, removing that property. The inherited
@@ -303,8 +303,8 @@ while merging `ci` into its inherited application config:
   replacement object. The inherited `snapshot` property disappears because the
   replacement contains only `symbols` and `channels`.
 
-Compare [base/app.json](examples/mech_08_config/genconfig/base/app.json) with
-[ci/app.json](examples/mech_08_config/genconfig/ci/app.json).
+Compare [base/app.json][example-8-base] with
+[ci/app.json][example-8-ci].
 
 `jcfg:delete` operates on an object property. Deleting a missing property is an
 error. JSON `null` remains an ordinary value and does not mean deletion.
@@ -317,19 +317,19 @@ is written to the generated config.
 
 ### Override with imported content
 
-[app_jcfg.json](examples/mech_09_config/app_jcfg.json) uses an import instruction
+[app_jcfg.json][example-9-app-jcfg] uses an import instruction
 as the value inside a `jcfg:override` wrapper:
 
 | Section | Replacement source | Expected output |
 |---|---|---|
-| `base` | Initial in-place settings | [base/app.json](examples/mech_09_config/genconfig/base/app.json) |
-| `ci` | `jcfg:import subscription.json` | [ci/app.json](examples/mech_09_config/genconfig/ci/app.json) |
-| `prod` | `jcfg:import markets.json:/perps` | [prod/app.json](examples/mech_09_config/genconfig/prod/app.json) |
+| `base` | Initial in-place settings | [base/app.json][example-9-base] |
+| `ci` | `jcfg:import subscription.json` | [ci/app.json][example-9-ci] |
+| `prod` | `jcfg:import markets.json:/perps` | [prod/app.json][example-9-prod] |
 
 The `ci` replacement comes from the complete
-[subscription.json](examples/mech_09_config/subscription.json) document. The
+[subscription.json][example-9-subscription] document. The
 `prod` replacement comes from the `perps` object inside
-[markets.json](examples/mech_09_config/markets.json).
+[markets.json][example-9-markets].
 
 First resolve the import, including its pointer if present. Then assign the
 result as the complete `subscription` value. The inherited `snapshot` property
@@ -338,30 +338,30 @@ object are also resolved before that object is assigned.
 
 ### Complete example
 
-[md_capture_jcfg.json](../../apps/md_capture/config/md_capture_jcfg.json) brings the
-mechanisms together for the [motivating example](#motivating-example).
-The runnable [md_capture application](../../apps/md_capture/README.md) loads these
+[md_capture_jcfg.json][md-capture-jcfg] brings the
+mechanisms together for the [motivating example][motivating-example].
+The runnable [md_capture application][md-capture] loads these
 configs into C++, validates them, and illustrates the resulting capture settings.
 The application and this guide share the inputs in its `config/` directory;
 the expected generated outputs remain linked below.
 
 The input files separate the responsibilities:
 
-- [md_capture.json](../../apps/md_capture/config/md_capture.json) contains a complete
+- [md_capture.json][capture-config] contains a complete
   development config with literal values. It can be used without generation.
-- [connection.json](../../apps/md_capture/config/connection.json) supplies the current
+- [connection.json][connection] supplies the current
   connection settings shared by deployed variants.
-- [deployment.json](../../apps/md_capture/config/deployment.json) supplies deployment
+- [deployment.json][deployment] supplies deployment
   logging settings and the market-data output path.
-- [symbols.json](../../apps/md_capture/config/symbols.json) supplies separate symbol
+- [symbols.json][symbols] supplies separate symbol
   lists for ordinary spot capture and liquidation capture.
 
 | Section | How it is assembled | Expected output |
 |---|---|---|
-| `base` | Import the complete development config | [base/md_capture.json](examples/complete_config/genconfig/base/md_capture.json) |
-| `ci` | Extend `base`; import connection and deployment settings | [ci/md_capture.json](examples/complete_config/genconfig/ci/md_capture.json) |
-| `prod` | Extend `ci`; import `/spot` from the symbol lists | [prod/md_capture.json](examples/complete_config/genconfig/prod/md_capture.json) |
-| `prod-liquidation` | Extend `prod`; restore the old connection, replace the subscription, and adjust logging | [prod-liquidation/md_capture_liquidation.json](examples/complete_config/genconfig/prod-liquidation/md_capture_liquidation.json) |
+| `base` | Import the complete development config | [base/md_capture.json][capture-config-2] |
+| `ci` | Extend `base`; import connection and deployment settings | [ci/md_capture.json][capture-config-3] |
+| `prod` | Extend `ci`; import `/spot` from the symbol lists | [prod/md_capture.json][capture-config-4] |
+| `prod-liquidation` | Extend `prod`; restore the old connection, replace the subscription, and adjust logging | [prod-liquidation/md_capture_liquidation.json][complete-prod-liquidation] |
 
 For the liquidation exception, `connection` is overridden by importing the
 `/connection` fragment of the development config. This restores the old settings
@@ -373,7 +373,7 @@ path. The other variants retain their own resolved settings.
 ## Advanced jcfg generation topics
 
 1. Suppress config generation with `jcfg.generate: false`; see the
-   [structure rules and example](#structure-of-jcfg-file).
+   [structure rules and example][structure-of-jcfg-file].
    The section remains available for inheritance, but the flag is not inherited.
    This property is useful if you created a "service" config section - which is not
    supposed to have an associated environment or use case, but it's used by other
@@ -423,7 +423,7 @@ When loading a JSON config file, the application follows this order:
 3. Apply command-line overrides.
 4. Perform JSON/C++ mapping and application validation.
 
-For [hard-wired config](app_config_binding.md#hard-wired-config), command-line
+For [hard-wired config][hard-wired-config], command-line
 overrides target the JSON serialized from the initialized C++ config.
 
 Each stage must succeed before the next begins. An unset required environment
@@ -459,3 +459,65 @@ All such cases can be done by updating the app config and restarting the app (or
     The app accepts `--set <JSON-pointer>=<value>` to replace an existing JSON value.
     A missing target is an error. These overrides run after placeholder substitution,
     so command-line values take precedence.
+
+[structure-app-jcfg]: examples/stucture_config/app_jcfg.json
+[structure-app]: examples/stucture_config/app.json
+[structure-symbol]: examples/stucture_config/symbol.json
+[output-filenames]: #output-filenames-default-inherited-and-explicit
+[import-fragment]: #import-a-fragment-of-a-json-file
+[in-place]: #in-place-config-with-an-explicit-output-name
+[import-config]: #import-a-json-config
+[extend-a-section]: #extend-a-section
+[merge-parameters]: #merge-inherited-and-local-parameters
+[merge-files]: #merge-several-json-files-into-an-extended-section
+[delete-override]: #delete-a-key-and-override-a-value
+[import-override]: #override-with-imported-content
+[complete-example]: #complete-example
+[example-1-app-jcfg]: examples/mech_01_config/app_jcfg.json
+[example-1-output]: examples/mech_01_config/genconfig/app.json
+[example-2-app-jcfg]: examples/mech_02_config/app_jcfg.json
+[example-2-app]: examples/mech_02_config/app.json
+[example-2-output]: examples/mech_02_config/genconfig/app.json
+[example-3-app-jcfg]: examples/mech_03_config/app_jcfg.json
+[example-3-markets]: examples/mech_03_config/markets.json
+[rfc6901]: https://www.rfc-editor.org/rfc/rfc6901
+[example-3-output]: examples/mech_03_config/genconfig/app.json
+[example-3-values]: examples/mech_03_config/values.json
+[example-4-app-jcfg]: examples/mech_04_config/app_jcfg.json
+[example-4-dev]: examples/mech_04_config/genconfig/dev/app.json
+[example-4-ci]: examples/mech_04_config/genconfig/ci/app.json
+[example-4-prod]: examples/mech_04_config/genconfig/prod/capture.json
+[example-5-app-jcfg]: examples/mech_05_config/app_jcfg.json
+[example-5-base]: examples/mech_05_config/genconfig/base/app.json
+[example-5-ci]: examples/mech_05_config/genconfig/ci/app.json
+[example-5-prod]: examples/mech_05_config/genconfig/prod/app.json
+[example-6-app-jcfg]: examples/mech_06_config/app_jcfg.json
+[example-6-base]: examples/mech_06_config/genconfig/base/app.json
+[example-6-ci]: examples/mech_06_config/genconfig/ci/app.json
+[example-7-app-jcfg]: examples/mech_07_config/app_jcfg.json
+[example-7-connection]: examples/mech_07_config/connection.json
+[example-7-deployment]: examples/mech_07_config/deployment.json
+[example-7-base]: examples/mech_07_config/genconfig/base/app.json
+[example-7-ci]: examples/mech_07_config/genconfig/ci/app.json
+[example-8-app-jcfg]: examples/mech_08_config/app_jcfg.json
+[example-8-base]: examples/mech_08_config/genconfig/base/app.json
+[example-8-ci]: examples/mech_08_config/genconfig/ci/app.json
+[example-9-app-jcfg]: examples/mech_09_config/app_jcfg.json
+[example-9-base]: examples/mech_09_config/genconfig/base/app.json
+[example-9-ci]: examples/mech_09_config/genconfig/ci/app.json
+[example-9-prod]: examples/mech_09_config/genconfig/prod/app.json
+[example-9-subscription]: examples/mech_09_config/subscription.json
+[example-9-markets]: examples/mech_09_config/markets.json
+[md-capture-jcfg]: ../../apps/md_capture/config/md_capture_jcfg.json
+[motivating-example]: #motivating-example
+[md-capture]: ../../apps/md_capture/README.md
+[capture-config]: ../../apps/md_capture/config/md_capture.json
+[connection]: ../../apps/md_capture/config/connection.json
+[deployment]: ../../apps/md_capture/config/deployment.json
+[symbols]: ../../apps/md_capture/config/symbols.json
+[capture-config-2]: examples/complete_config/genconfig/base/md_capture.json
+[capture-config-3]: examples/complete_config/genconfig/ci/md_capture.json
+[capture-config-4]: examples/complete_config/genconfig/prod/md_capture.json
+[complete-prod-liquidation]: examples/complete_config/genconfig/prod-liquidation/md_capture_liquidation.json
+[structure-of-jcfg-file]: #structure-of-jcfg-file
+[hard-wired-config]: app_config_binding.md#hard-wired-config

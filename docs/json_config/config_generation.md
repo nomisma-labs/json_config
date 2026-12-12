@@ -1,9 +1,9 @@
 # Config generation
 
 `jcfggen.py` produces application JSON from jcfg sources. It can run directly or
-through the [build system](build_system_integration.md), using Python 3.10+ and
+through the [build system][build-integration], using Python 3.10+ and
 the standard library. No Python package installation is needed for this tool.
-The [jcfg definition](jcfg.md) owns the language rules.
+The [jcfg definition][jcfg] owns the language rules.
 
 ## Inputs and outputs
 
@@ -69,7 +69,7 @@ python3 tools/json_config/jcfggen.py --input-dir build/dev/config --app md_captu
     --config prod --output-dir build/dev/genconfig
 ```
 
-To generate directly from the [complete example](../../apps/md_capture/config/md_capture_jcfg.json):
+To generate directly from the [complete example][md-capture-jcfg]:
 
 ```bash
 python3 tools/json_config/jcfggen.py \
@@ -86,13 +86,13 @@ omit both `--app` and `--config` from the first command.
 
 The generator checks metadata and inheritance for every section, then resolves
 imports and instructions only for selected sections and their ancestors using
-the merge rules in [jcfg.md](jcfg.md). Unrelated sections do not require their
+the merge rules in [jcfg.md][jcfg]. Unrelated sections do not require their
 donor files or generation variables to be available. `jcfg.name`, `jcfg.extend`,
 and `jcfg.gen_file` are literal strings; they do not support placeholders.
 Relative imports are resolved from the source file's directory. Imported ordinary
 JSON stays literal during generation.
 Fragment references use `file.json:/pointer`; see the
-[fragment import rules](jcfg.md#import-a-fragment-of-a-json-file).
+[fragment import rules][import-fragment].
 
 `{jcfg:gen-var NAME}` is resolved during generation; an unset variable is an error.
 `{jcfg:run-var NAME}` remains in the output for substitution when loading the config.
@@ -115,19 +115,19 @@ must not make older files appear to be current successful results.
 
 Each file replacement is atomic; the complete output set is not a filesystem
 transaction. A publication failure returns nonzero and removes temporary files,
-but completed replacements may remain. The [build integration](build_system_integration.md#build-sequence)
+but completed replacements may remain. The [build integration][build-sequence]
 owns success records and removal of stale outputs; the standalone CLI leaves
 unselected or previously generated files in place.
 
 `--list` reads metadata and resolves output names without evaluating application
 values or environment placeholders. Without a section filter it reports all
 sections, including suppressed ones. It supports build planning and deployment
-selection; it is not application validation. The [C++ loader](app_config_binding.md)
+selection; it is not application validation. The [C++ loader][binding]
 performs runtime substitution, overrides, mapping, and validation.
 
 ## Python API
 
-The [Python engine](../../tools/json_config/jcfg.py) resolves configs in memory
+The [Python engine][jcfg-engine] resolves configs in memory
 without writing output files. From the repository root, use it directly:
 
 ```python
@@ -162,3 +162,11 @@ normal CTest workflow:
 python3 -m unittest discover -s tests/unit/jcfg -p '*_test.py' -v
 python3 -m unittest discover -s tests/integration/jcfggen -p '*_test.py' -v
 ```
+
+[build-integration]: build_system_integration.md
+[jcfg]: jcfg.md
+[md-capture-jcfg]: ../../apps/md_capture/config/md_capture_jcfg.json
+[import-fragment]: jcfg.md#import-a-fragment-of-a-json-file
+[build-sequence]: build_system_integration.md#build-sequence
+[binding]: app_config_binding.md
+[jcfg-engine]: ../../tools/json_config/jcfg.py

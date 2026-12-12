@@ -12,7 +12,7 @@ An application declared with `nom_app()` automatically collects its adjacent
 nom_app(md_capture SOURCES main.cpp BUILD_FOR dev ci)
 ```
 
-The [kit collector](../../cmake/kit/api/targets.cmake) and config generator use these locations:
+The [kit collector][targets] and config generator use these locations:
 
 | Source or artifact | Build location |
 |---|---|
@@ -20,7 +20,7 @@ The [kit collector](../../cmake/kit/api/targets.cmake) and config generator use 
 | `apps/md/md_capture/config/` | `build/<preset>/config/md_capture/` |
 | Generated `prod` config | `build/<preset>/genconfig/prod/md_capture.json` |
 
-[config.cmake](../../cmake/json_config/config.cmake) defines absolute build paths:
+[config.cmake][config] defines absolute build paths:
 
 | Constant | Path |
 |---|---|
@@ -45,7 +45,7 @@ matching directory layout. Copying only the app folder does not preserve imports
 such as `../shared/settings.json`. For shared config libraries, the build can supply
 `NOM_CONFIG_LIB` in the generator's environment, pointing to an absolute project
 directory. Imports reference it as `{jcfg:gen-var NOM_CONFIG_LIB}`; see
-[common config libraries](jcfg.md#advanced-jcfg-generation-topics).
+[common config libraries][advanced-generation].
 
 ## Registering generation
 
@@ -53,7 +53,7 @@ The build preset selects applications and compiler settings; a jcfg section
 selects application configuration. For example, a `dev` build may generate `prod`
 configs. These selections must not be implicitly tied together.
 
-Include [config.cmake](../../cmake/json_config/config.cmake) once after the shared
+Include [config.cmake][config] once after the shared
 kit. It is included by `json_config` itself; a client can also include it directly
 from the `json_config` checkout. Register generation after declaring the app:
 
@@ -98,7 +98,7 @@ when building that app should also generate its configs. This choice is explicit
 and independent of the preset.
 
 The helper resolves section selection and output filenames through the generator's
-[listing operation](config_generation.md#command-line), so the app's CMake file
+[listing operation][command-line], so the app's CMake file
 does not repeat `jcfg.gen_file`. Changing the jcfg source causes CMake to refresh
 the output plan on the next build. With `SECTIONS` omitted, newly added sections
 with generation enabled are included automatically. If none are enabled,
@@ -139,7 +139,7 @@ Remove renamed or deselected files owned by that registration without touching
 other apps' outputs. Valid runtime `{jcfg:run-var NAME}` placeholders are allowed in
 generated files; C++ type and application validation happen when the app loads them.
 
-The build utility [jcfg_build.py](../../tools/json_config/jcfg_build.py) keeps ownership and
+The build utility [jcfg_build.py][jcfg-build] keeps ownership and
 success records under `CMakeFiles/json_config/records/`. Success is invalidated
 before collection, including an app-only collection or a failed collection. The
 configure-time output plan lives separately so cleaning does not require a CMake
@@ -173,7 +173,7 @@ nom_jcfg_test(md_capture prod)
 Each call registers one test that runs the app with the section's generated config
 using `--config FILE --check-config`. It exercises config loading, JSON/C++ mapping,
 and validation, then exits before starting application services; see
-[app integration](app_config_binding.md#application-integration).
+[app integration][application-integration].
 Build the app and generate its config before running CTest, for example with
 `ninja all config`. Tests are registered
 only for explicitly requested app/section pairs, allowing projects to control
@@ -183,10 +183,10 @@ unless both `nom_build_tests` and `nom_build_apps` are ON, so helper calls need 
 outer condition. The section must be included in that app's generation selection.
 Test names are `<project>_<app>_config_<section>` and carry the `config` label.
 
-See [config_workflow_example](../../apps/config_workflow_example/README.md) for a complete app using
+See [config_workflow_example][workflow-example] for a complete app using
 `nom_jcfg_generate()` and `nom_jcfg_test()` with `dev` and `prod` sections.
 Its CLI tests check startup and failure behavior; the
-[consumer tests](../../tests/integration/library_usage/README.md) generate and load
+[consumer tests][consumer] generate and load
 configs using both source and installed C++ libraries.
 
 ## Cleaning build configs
@@ -208,7 +208,7 @@ The same cleanup is included in `ninja clean`. The `json_config` CMake helpers
 register the cleanup target and paths independently of individual app registrations,
 so cleanup remains available even after the last generation registration is removed.
 Normal clean integration uses CMake's
-[ADDITIONAL_CLEAN_FILES](https://cmake.org/cmake/help/latest/prop_dir/ADDITIONAL_CLEAN_FILES.html)
+[ADDITIONAL_CLEAN_FILES][additional-clean-files]
 directory property.
 
 ## Installation and deployment
@@ -234,6 +234,17 @@ group is installed when one of its apps is selected.
 Generated JSON is runtime data; running the application does not require Python
 or access to donor files. Deployment can select a generated file explicitly with
 `--config`, or expose a section directory through `NOM_CONFIG_DIR`, as described
-in [app/config binding](app_config_binding.md). Installing into an existing prefix
+in [app/config binding][binding]. Installing into an existing prefix
 does not remove files from older installations; use a fresh staging prefix when
 checking the intended deployment contents.
+
+[targets]: ../../cmake/kit/api/targets.cmake
+[config]: ../../cmake/json_config/config.cmake
+[advanced-generation]: jcfg.md#advanced-jcfg-generation-topics
+[command-line]: config_generation.md#command-line
+[jcfg-build]: ../../tools/json_config/jcfg_build.py
+[application-integration]: app_config_binding.md#application-integration
+[workflow-example]: ../../apps/config_workflow_example/README.md
+[consumer]: ../../tests/integration/library_usage/README.md
+[additional-clean-files]: https://cmake.org/cmake/help/latest/prop_dir/ADDITIONAL_CLEAN_FILES.html
+[binding]: app_config_binding.md

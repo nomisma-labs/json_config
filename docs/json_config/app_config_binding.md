@@ -68,7 +68,7 @@ selections retain their precedence.
 
 For convenience, the framework provides a set of bash functions that help to manage search config path.
 
-Source [config_path.sh](../../tools/json_config/config_path.sh) from
+Source [config_path.sh][config-path] from
 `~/.bash_aliases`, using the absolute path to your checkout:
 
 ```bash
@@ -120,12 +120,12 @@ config files beside the executable still take precedence over this directory lis
 After config resolution, the loader:
 
 1. Reads the selected file and parses its JSON object, or uses `{}` if lookup found
-   no file (see [hard-wired config](#hard-wired-config)).
-2. Maps the object to the application's [C++ config types](json_cpp_mapping.md).
+   no file (see [hard-wired config][hard-wired-config]).
+2. Maps the object to the application's [C++ config types][mapping].
 3. Calls the root config's `validate()` protocol. On success, the config is ready for application initialization.
 
 Config structures support `validate()` returning `std::expected<void, std::string>`:
-success has no value; failure carries an error message. See [validation](json_cpp_mapping.md#validation-boundaries).
+success has no value; failure carries an error message. See [validation][validation-boundaries].
 
 A read, parse, mapping, or validation error stops config initialization.
 
@@ -133,10 +133,10 @@ A read, parse, mapping, or validation error stops config initialization.
 
 Runtime overrides modify the JSON before final C++ mapping and validation.
 For hard-wired config, the override targets come from serializing the initialized
-C++ config, as described [below](#hard-wired-config).
+C++ config, as described [below][hard-wired-config].
 First substitute `{jcfg:run-var NAME}` placeholders, then apply
 `--set <JSON-pointer>=<value>` arguments in command-line order, as described in
-[runtime value overrides](jcfg.md#runtime-value-overrides).
+[runtime value overrides][runtime-value-overrides].
 
 Every stage must succeed before the next begins. A missing environment variable
 fails before CLI overrides, even if an override would replace that property.
@@ -155,7 +155,7 @@ build/dev/bin/md_capture --config build/dev/genconfig/prod/md_capture.json \
 
 ## Application integration
 
-Keep location, JSON loading, and [typed mapping](json_cpp_mapping.md) available
+Keep location, JSON loading, and [typed mapping][mapping] available
 separately. The core API accepts parsed options; an optional command-line adapter
 handles `--config` (`-c`), repeated `--set`, `--check-config` (`-k`), and `--help`
 (`-h`) alongside app-owned options. Other arguments remain available to the app.
@@ -199,9 +199,9 @@ Boost.Program_options with exact long option names; `--config=FILE`, `-cFILE`, a
 `--set=POINTER=value` are also accepted. `--help` and `-h` set `.help` rather than
 remaining in the application arguments. `print_config_help()` uses the same
 Boost option descriptions as the parser, so names, aliases, and usage stay together.
-See the [complete application example](../../apps/config_workflow_example/README.md).
+See the [complete application example][workflow-example].
 
-The [application-argument example](../../apps/config_args_example/README.md) passes
+The [application-argument example][args-example] passes
 `.remaining_arguments` and `.help` to its own Boost.Program_options parser before
 calling `load_config()`. It prints application help alongside `print_config_help()`.
 Handle application help and argument validation at this point,
@@ -276,3 +276,11 @@ validate the final config.
 This fallback applies only when lookup finds no file without an error. It does not
 rescue a broken explicit path, an unreadable or malformed file, or failed mapping
 or validation.
+
+[config-path]: ../../tools/json_config/config_path.sh
+[hard-wired-config]: #hard-wired-config
+[mapping]: json_cpp_mapping.md
+[validation-boundaries]: json_cpp_mapping.md#validation-boundaries
+[runtime-value-overrides]: jcfg.md#runtime-value-overrides
+[workflow-example]: ../../apps/config_workflow_example/README.md
+[args-example]: ../../apps/config_args_example/README.md

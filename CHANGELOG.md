@@ -1,10 +1,16 @@
 # Changelog
 
-Notable changes to this repo. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and versions follow [Semantic Versioning](https://semver.org); how to release:
-[docs/kit/build.md](docs/kit/build.md#versioning).
+Notable changes to this repo. The format follows [Keep a Changelog][format],
+and versions follow [Semantic Versioning][semver]; how to release:
+[docs/kit/build.md][versioning].
 
 ## [Unreleased]
+
+## [0.9.4] - 2026-12-13
+
+- Move Markdown link definitions to the end of each document and sync the shared kit from
+  `cmake_template` v0.14.3.
+- Pin `base` v0.11.1.
 
 ## [0.9.3] - 2026-12-09
 
@@ -136,29 +142,29 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 The first complete application configuration workflow: define layered configs in
 **jcfg**, generate ordinary JSON, and load validated C++ configuration structures.
 
-The [jcfg language guide](docs/json_config/jcfg.md) establishes the specification
+The [jcfg language guide][jcfg] establishes the specification
 through worked examples: single inheritance, recursive merging, whole-file and
 fragment imports, deletion, replacement, and generation-time variables. It also
 defines runtime variables and overrides. Companion guides document the four
 components that turn this model into an application workflow:
 
-- **[Python configuration generation](docs/json_config/config_generation.md).**
+- **[Python configuration generation][generation].**
   A reusable engine resolves selected sections in memory; `jcfggen.py` discovers
   sources, lists section metadata, and publishes generated configs while preserving
   unchanged output files. Both use Python 3.10+ and the standard library.
-- **[Build-system integration](docs/json_config/build_system_integration.md).**
+- **[Build-system integration][build-integration].**
   Source configs are collected using the shared build kit. The library's CMake
   helpers add opt-in generation, per-section application tests, and installation
   of generated configs. Repository-wide `config` and `clean_config` targets prepare
   or remove collected and generated configs; normal build cleanup covers them too.
-- **[C++ config location and loading](docs/json_config/app_config_binding.md).**
+- **[C++ config location and loading][binding].**
   Applications select configs through command-line options, environment settings,
   or executable-based lookup. Loading applies runtime variables and overrides,
   maps to C++, and runs application validation. Configurations composed entirely
   of defaulted or optional fields can initialize without a config file. The API reports
   the selected source and contextual errors, supports `--check-config`, and leaves
   application-specific arguments for the application's own parser.
-- **[JSON/C++ mapping](docs/json_config/json_cpp_mapping.md).**
+- **[JSON/C++ mapping][mapping].**
   `NOM_JCONFIG` uses nlohmann/json to map required, defaulted, optional, and nested
   fields. Format-independent `nom::cfg_*` types live in `nom.config_types`, with
   checked JSON numeric conversions supplied by the mapping layer. Application
@@ -167,13 +173,25 @@ components that turn this model into an application workflow:
   and through an installed CMake package.
 
 Runnable examples connect the specification to application code:
-[md_capture](apps/md_capture/README.md) implements the guide's comprehensive
-configuration, [config_workflow_example](apps/config_workflow_example/README.md)
+[md_capture][md-capture] implements the guide's comprehensive
+configuration, [config_workflow_example][workflow-example]
 covers the build, generation, loading, testing, and installation workflow, and
-[config_args_example](apps/config_args_example/README.md) combines config options
+[config_args_example][args-example] combines config options
 with application arguments.
 
 Unit and integration tests cover the language, generator CLI, build lifecycle,
 mapping, locator, and loader. CTest exercises generation through application
 validation, including failure diagnostics and startup suppression, with separate
 consumer projects testing both source integration and installed-package usage.
+
+[format]: https://keepachangelog.com/en/1.1.0/
+[semver]: https://semver.org
+[versioning]: docs/kit/build.md#versioning
+[jcfg]: docs/json_config/jcfg.md
+[generation]: docs/json_config/config_generation.md
+[build-integration]: docs/json_config/build_system_integration.md
+[binding]: docs/json_config/app_config_binding.md
+[mapping]: docs/json_config/json_cpp_mapping.md
+[md-capture]: apps/md_capture/README.md
+[workflow-example]: apps/config_workflow_example/README.md
+[args-example]: apps/config_args_example/README.md

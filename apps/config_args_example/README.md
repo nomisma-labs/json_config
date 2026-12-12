@@ -3,13 +3,13 @@
 This application demonstrates config arguments combined with application-owned
 arguments. The framework parser extracts config options and leaves the remaining
 arguments for the application's Boost.Program_options parser. Startup stays in
-[main.cpp](main.cpp): parse config arguments, parse application arguments and
+[main.cpp][main]: parse config arguments, parse application arguments and
 handle help, load and validate the config, then check or run the application.
 
 ## Build
 
 Run all commands in this README from the repository root. Follow the shared
-[toolchain requirements](../../docs/kit/build.md#toolchain), then:
+[toolchain requirements][toolchain], then:
 
 ```bash
 cmake --preset dev
@@ -17,7 +17,7 @@ cmake --build --preset dev --target config_args_example
 ```
 
 The executable is `build/dev/bin/config_args_example`. Its
-[JSON config](config/config_args_example.json) is collected into
+[JSON config][config-args-example] is collected into
 `build/dev/config/config_args_example/config_args_example.json`. This example
 uses an ordinary JSON file and does not register jcfg generation.
 
@@ -29,8 +29,8 @@ it to JSON, and root `validate()` requires it to be nonempty. The collected JSON
 also contains `"greeting": "Hello"`. If lookup finds no config file, the C++
 default permits hard-wired initialization.
 
-[app_arguments.cpp](app_arguments.cpp) defines the application parser, with its
-result declared in [app_arguments.h](app_arguments.h).
+[app_arguments.cpp][app-arguments-source] defines the application parser, with its
+result declared in [app_arguments.h][app-arguments].
 
 | Application argument | Meaning |
 |---|---|
@@ -123,7 +123,7 @@ running the greetings. Use `--check-config=view` for JSON only or `-k silent` fo
 just `OK`. A bare `-k` defaults to `full` and leaves a following positional name
 such as `Alex` for the application. To use a name that matches a mode, put it after
 `--`, for example `-k -- view`. See
-[app/config binding](../../docs/json_config/app_config_binding.md) for lookup
+[app/config binding][binding] for lookup
 precedence, environment selection, runtime variables, and override rules.
 
 ## Tests
@@ -135,8 +135,16 @@ integration tests out:
 ctest --preset complete -R '^json_config_config_args_example_cli$'
 ```
 
-The [suite](../../tests/integration/config_args/cli_test.py) covers defaults,
+The [suite][cli-test] covers defaults,
 interleaved and adjacent options, positional
 names and short flags, `--` preservation, help before config I/O, application
 errors before loading, all three check modes, and framework diagnostics. It uses temporary
 config files and runs the built executable through CTest.
+
+[main]: main.cpp
+[toolchain]: ../../docs/kit/build.md#toolchain
+[config-args-example]: config/config_args_example.json
+[app-arguments-source]: app_arguments.cpp
+[app-arguments]: app_arguments.h
+[binding]: ../../docs/json_config/app_config_binding.md
+[cli-test]: ../../tests/integration/config_args/cli_test.py

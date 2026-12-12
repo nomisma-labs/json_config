@@ -1,20 +1,20 @@
 # md_capture
 
-This is the runnable counterpart of the [complete example in jcfg.md](../../docs/json_config/jcfg.md#complete-example).
+This is the runnable counterpart of the [complete example in jcfg.md][complete-example].
 It demonstrates a nested market-data capture configuration, inheritance, donor
 imports, fragment imports, deletion, and replacement. The sample simulates startup
 by printing the resolved capture settings after mapping and validation.
 
-The guide and application share the five inputs in [config/](config/).
+The guide and application share the five inputs in [config/][config].
 Expected generated JSON stays in the guide's
-[complete example outputs](../../docs/json_config/examples/complete_config/genconfig/).
+[complete example outputs][genconfig].
 For the full build, test, packaging, and installation workflow, see
-[config_workflow_example](../config_workflow_example/README.md).
+[config_workflow_example][workflow-example].
 
 ## Build and run
 
 Run these commands from the repository root after installing the
-[toolchain](../../docs/kit/build.md#toolchain):
+[toolchain][toolchain]:
 
 ```bash
 cmake --preset dev
@@ -44,11 +44,11 @@ NOM_CONFIG_DIR=../genconfig/prod build/dev/bin/md_capture --check-config
 ```
 
 The search path is relative to the executable directory. See
-[app/config binding](../../docs/json_config/app_config_binding.md) for lookup rules.
+[app/config binding][binding] for lookup rules.
 
 ## C++ mapping and validation
 
-[main.cpp](main.cpp) declares nested config structures with common `cfg_*` types.
+[main.cpp][main] declares nested config structures with common `cfg_*` types.
 `NOM_JCONFIG` maps the root and nested structures using the same snake_case
 names in JSON and C++.
 
@@ -80,7 +80,7 @@ validation because an empty symbol list is not a usable capture subscription.
 
 ## Tests
 
-[CMakeLists.txt](CMakeLists.txt) registers one `nom_jcfg_test()` per section.
+[CMakeLists.txt][cmake] registers one `nom_jcfg_test()` per section.
 After building the `complete` preset, run its checks with the command below; a `dev` build
 leaves integration tests out and runs only the four section checks:
 
@@ -94,3 +94,12 @@ application, including deletion and replacement in `prod-liquidation`. It also
 checks direct loading, nested overrides, all three check modes, startup suppression, and mapping and
 validation failures. The generator engine and CLI tests independently verify the
 same source inputs against the documented outputs.
+
+[complete-example]: ../../docs/json_config/jcfg.md#complete-example
+[config]: config/
+[genconfig]: ../../docs/json_config/examples/complete_config/genconfig/
+[workflow-example]: ../config_workflow_example/README.md
+[toolchain]: ../../docs/kit/build.md#toolchain
+[binding]: ../../docs/json_config/app_config_binding.md
+[main]: main.cpp
+[cmake]: CMakeLists.txt

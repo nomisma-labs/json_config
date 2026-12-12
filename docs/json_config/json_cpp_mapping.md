@@ -1,7 +1,7 @@
 # JSON/C++ mapping
 
 Mapping connects JSON values to application-owned C++ config structures. The
-[loader](app_config_binding.md#loading-and-overrides) handles config resolution,
+[loader][loading-and-overrides] handles config resolution,
 reading, environment substitution, and runtime overrides. The mapping layer knows
 the C++ types; the loader and generator do not need to know individual config members.
 
@@ -57,7 +57,7 @@ For `{"address": "localhost"}`, this returns a config with a timeout of `5` and
 an empty optional. `nlohmann::json serialized = config;` converts it back to JSON.
 Place `NOM_JCONFIG` in the same namespace as the config type.
 
-The runnable [config_workflow_example](../../apps/config_workflow_example/README.md) combines
+The runnable [config_workflow_example][workflow-example] combines
 `NOM_JCONFIG`, defaulted and optional members, and root validation with the loader.
 
 Nested config structures declare their own mappings. Supported config types
@@ -67,7 +67,7 @@ at compile time; use `cfg_int`, `cfg_uint`, or `cfg_double` from `nom::cfg_types
 
 Serialization and deserialization use nlohmann/json directly. Custom domain
 types can be explicitly enabled and supply normal `from_json`/`to_json` converters.
-The [type guide](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md) describes the format-independent
+The [type guide][type-guide] describes the format-independent
 types, aliases, and CMake target. Linking `nom::json_config` supplies that target
 transitively, including when consuming an installed package.
 
@@ -78,7 +78,7 @@ separate call.
 
 A `nom::cfg_path` field reads a JSON string through the C++ path constructor,
 which expands a leading home directory. Writing emits the stored path.
-See the [path mapping example](../../tests/unit/mapping/cfg_path_test.cxx).
+See the [path mapping example][cfg-path-test].
 
 ## Required, defaulted, and optional fields
 
@@ -94,7 +94,7 @@ These policies can be combined in one structure. A supplied value must satisfy i
 mapping rules. Nested defaults are preserved when a partial nested object supplies
 only some defaulted members; required members still need their JSON keys.
 
-The [nlohmann/json implementation notes](nlohmann_implementation.md) describe the default and
+The [nlohmann/json implementation notes][nlohmann-implementation] describe the default and
 optional wrappers, the treatment of `null`, and conversion details.
 
 ## Enum mapping
@@ -170,4 +170,10 @@ adapters supply their mapping, so logger, transport, and strategy components can
 used with another configuration system.
 
 The implementation details are in
-[Implementation details using nlohmann/json](nlohmann_implementation.md).
+[Implementation details using nlohmann/json][nlohmann-implementation].
+
+[loading-and-overrides]: app_config_binding.md#loading-and-overrides
+[workflow-example]: ../../apps/config_workflow_example/README.md
+[type-guide]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md
+[cfg-path-test]: ../../tests/unit/mapping/cfg_path_test.cxx
+[nlohmann-implementation]: nlohmann_implementation.md
