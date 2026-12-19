@@ -41,20 +41,25 @@ int main(int argc, char** argv)
             return 0;
         }
 
-        const auto config = nom::jcfg::load_config<example::app_config>(arguments.options);
         if (arguments.options.check_config)
         {
-            nom::jcfg::print_config_check(std::cout, config, arguments.options.check_mode);
+            nom::jcfg::print_config_check<example::app_config>(std::cout, arguments.options);
             return 0;
         }
 
+        const auto load_config = [&]
+        {
+            auto loaded = nom::jcfg::load_config<example::app_config>(arguments.options);
+            return std::move(loaded.value);
+        };
+        const auto config = load_config();
         if (app.verbose)
         {
             std::cout << "Greeting count: " << app.count << '\n';
         }
         for (int index = 0; index < app.count; ++index)
         {
-            std::cout << *config.value.greeting << ", " << app.name << "!\n";
+            std::cout << *config.greeting << ", " << app.name << "!\n";
         }
         return 0;
     }

@@ -42,6 +42,7 @@ export namespace nom::jcfg
                      std::string message,
                      std::optional<std::filesystem::path> file = {},
                      std::string pointer = {});
+        config_error(const config_error& cause, const std::string& search_details);
 
         config_stage stage;
         std::optional<std::filesystem::path> file;

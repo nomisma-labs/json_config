@@ -11,85 +11,82 @@ import std;
 
 namespace nom::jcfg
 {
-    namespace
+    namespace fs = std::filesystem;
+
+    fs::path absolute_config_path(const fs::path& path)
     {
-        namespace fs = std::filesystem;
-
-        fs::path absolute_config_path(const fs::path& path)
+        if (path.empty() || path.native().find('\0') != std::string::npos)
         {
-            if (path.empty() || path.native().find('\0') != std::string::npos)
-            {
-                throw config_error(
-                    config_stage::location, "config path must be nonempty and contain no null characters", path);
-            }
-            std::error_code error;
-            auto result = fs::absolute(path, error);
-            if (error)
-            {
-                throw config_error(config_stage::location, "cannot resolve config path: " + error.message(), path);
-            }
-            return result;
+            throw config_error(
+                config_stage::location, "config path must be nonempty and contain no null characters", path);
         }
-
-        std::optional<config_location> select_config_file(const fs::path& path, config_source source, bool required)
+        std::error_code error;
+        auto result = fs::absolute(path, error);
+        if (error)
         {
-            std::error_code error;
-            const auto entry = fs::symlink_status(path, error);
-            if (error == std::errc::no_such_file_or_directory || (!error && !fs::exists(entry)))
-            {
-                if (required)
-                {
-                    throw config_error(config_stage::location, "selected config file does not exist", path);
-                }
-                return std::nullopt;
-            }
-            if (error)
-            {
-                throw config_error(config_stage::location, "cannot inspect config file: " + error.message(), path);
-            }
-            const auto status = fs::status(path, error);
-            if (error)
-            {
-                throw config_error(config_stage::location, "cannot access config file: " + error.message(), path);
-            }
-            if (!fs::is_regular_file(status))
-            {
-                throw config_error(config_stage::location, "config path is not a regular file", path);
-            }
-            const std::ifstream input(path, std::ios::binary);
-            if (!input)
-            {
-                throw config_error(config_stage::location, "cannot read config file", path);
-            }
-            return config_location{path, source};
+            throw config_error(config_stage::location, "cannot resolve config path: " + error.message(), path);
         }
+        return result;
+    }
 
-        std::vector<fs::path> config_search_directories(std::string_view text, const fs::path& executable_directory)
+    std::optional<config_location> select_config_file(const fs::path& path, config_source source, bool required)
+    {
+        std::error_code error;
+        const auto entry = fs::symlink_status(path, error);
+        if (error == std::errc::no_such_file_or_directory || (!error && !fs::exists(entry)))
         {
-            std::vector<fs::path> directories;
-            std::size_t begin{};
-            while (true)
+            if (required)
             {
-                const auto end = text.find(':', begin);
-                const auto directory = text.substr(begin, end == std::string_view::npos ? end : end - begin);
-                if (directory.empty())
-                {
-                    throw config_error(config_stage::location, "NOM_CONFIG_DIR contains an empty directory entry");
-                }
-                fs::path path{directory};
-                if (path.is_relative())
-                {
-                    path = executable_directory / path;
-                }
-                directories.push_back(absolute_config_path(path));
-                if (end == std::string_view::npos)
-                {
-                    return directories;
-                }
-                begin = end + 1;
+                throw config_error(config_stage::location, "selected config file does not exist", path);
             }
+            return std::nullopt;
         }
-    } // namespace
+        if (error)
+        {
+            throw config_error(config_stage::location, "cannot inspect config file: " + error.message(), path);
+        }
+        const auto status = fs::status(path, error);
+        if (error)
+        {
+            throw config_error(config_stage::location, "cannot access config file: " + error.message(), path);
+        }
+        if (!fs::is_regular_file(status))
+        {
+            throw config_error(config_stage::location, "config path is not a regular file", path);
+        }
+        const std::ifstream input(path, std::ios::binary);
+        if (!input)
+        {
+            throw config_error(config_stage::location, "cannot read config file", path);
+        }
+        return config_location{path, source};
+    }
+
+    std::vector<fs::path> config_search_directories(std::string_view text, const fs::path& executable_directory)
+    {
+        std::vector<fs::path> directories;
+        std::size_t begin{};
+        while (true)
+        {
+            const auto end = text.find(':', begin);
+            const auto directory = text.substr(begin, end == std::string_view::npos ? end : end - begin);
+            if (directory.empty())
+            {
+                throw config_error(config_stage::location, "NOM_CONFIG_DIR contains an empty directory entry");
+            }
+            fs::path path{directory};
+            if (path.is_relative())
+            {
+                path = executable_directory / path;
+            }
+            directories.push_back(absolute_config_path(path));
+            if (end == std::string_view::npos)
+            {
+                return directories;
+            }
+            begin = end + 1;
+        }
+    }
 
     std::filesystem::path current_executable_path()
     {
@@ -107,20 +104,15 @@ namespace nom::jcfg
         }
     }
 
-    config_location locate_config(const config_options& options, const environment_lookup& environment)
+    config_location find_config(const config_options& options,
+                                const environment_lookup& environment,
+                                std::string& search_details)
     {
         const bool report = options.check_config && options.check_mode == config_check_mode::full;
-        std::string search_details;
         const auto record = [&](std::string_view name, std::string_view value)
         {
             if (report)
-            {
-                search_details += "  ";
-                search_details += name;
-                search_details += ": ";
-                search_details += value;
-                search_details += '\n';
-            }
+                search_details += std::format("  {}: {}\n", name, value);
         };
         const auto select = [&](const fs::path& path, config_source source, bool required)
         {
@@ -129,7 +121,6 @@ namespace nom::jcfg
             if (selected)
             {
                 record("Remaining locations", "not searched after selection");
-                selected->search_details = std::move(search_details);
             }
             return selected;
         };
@@ -183,8 +174,21 @@ namespace nom::jcfg
             record("NOM_CONFIG_DIR", "not set");
         }
         record("Fallback", "no config file found; using C++ defaults");
-        config_location result;
-        result.search_details = std::move(search_details);
-        return result;
+        return {};
+    }
+
+    config_location locate_config(const config_options& options, const environment_lookup& environment)
+    {
+        std::string search_details;
+        try
+        {
+            auto location = find_config(options, environment, search_details);
+            location.search_details = std::move(search_details);
+            return location;
+        }
+        catch (const config_error& error)
+        {
+            throw config_error(error, search_details);
+        }
     }
 } // namespace nom::jcfg

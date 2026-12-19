@@ -183,21 +183,27 @@ int main(int argc, char** argv)
             nom::jcfg::print_config_help(std::cerr);
             return 1;
         }
-        const auto loaded = nom::jcfg::load_config<md_capture::app_config>(arguments.options);
         if (arguments.options.check_config)
         {
-            nom::jcfg::print_config_check(std::cout, loaded, arguments.options.check_mode);
+            nom::jcfg::print_config_check<md_capture::app_config>(std::cout, arguments.options);
             return 0;
         }
-        std::cout << "Config OK (" << nom::jcfg::config_source_name(loaded.location.source) << ')';
-        if (loaded.location.path)
+
+        const auto load_config = [&]
         {
-            std::cout << ": " << loaded.location.path->string();
-        }
-        std::cout << '\n';
+            auto loaded = nom::jcfg::load_config<md_capture::app_config>(arguments.options);
+            std::cout << "Config OK (" << nom::jcfg::config_source_name(loaded.location.source) << ')';
+            if (loaded.location.path)
+            {
+                std::cout << ": " << loaded.location.path->string();
+            }
+            std::cout << '\n';
+            return std::move(loaded.value);
+        };
+        const auto config = load_config();
         // Show the settings that capture services would receive during initialization.
         std::cout << "Capture initialized\n";
-        md_capture::print_capture_settings(loaded.value);
+        md_capture::print_capture_settings(config);
         return 0;
     }
     catch (const nom::jcfg::config_error& error)

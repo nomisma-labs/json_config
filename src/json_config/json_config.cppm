@@ -18,7 +18,7 @@ export namespace nom::jcfg
     namespace detail
     {
         template <typename Config>
-        Config map_loaded_config(const nlohmann::json& document, const config_location& location)
+        Config map_loaded_config(const nlohmann::json& document, const config_location& location, bool check_config)
         {
             try
             {
@@ -27,6 +27,17 @@ export namespace nom::jcfg
             catch (const std::bad_alloc&)
             {
                 throw;
+            }
+            catch (const nlohmann::json::out_of_range& error)
+            {
+                // Only a missing key in the implicit {} means lookup left us without a usable source.
+                if (check_config && location.source == config_source::hard_wired && document.empty() && error.id == 403)
+                {
+                    throw config_error(config_stage::location,
+                                       "no config file found and C++ defaults are insufficient. "
+                                       "Use --config FILE or set NOM_CONFIG_DIR.");
+                }
+                throw config_error(config_stage::mapping, error.what(), location.path);
             }
             catch (const std::exception& error)
             {
@@ -101,7 +112,12 @@ export namespace nom::jcfg
         }
         catch (const std::exception& error)
         {
-            throw config_error(config_stage::mapping, error.what(), loaded.location.path);
+            const config_error failure(config_stage::mapping, error.what(), loaded.location.path);
+            if (mode == config_check_mode::full)
+            {
+                throw config_error(failure, loaded.location.search_details);
+            }
+            throw failure;
         }
         if (mode == config_check_mode::full)
         {
@@ -119,25 +135,47 @@ export namespace nom::jcfg
         output << document << '\n';
     }
 
-    template <typename Config>
-    loaded_config<Config> load_config(const config_options& options = {},
-                                      const environment_lookup& environment = process_environment)
+    namespace detail
     {
-        static_assert(
-            requires(const Config& value) {
-                { value.validate() } -> std::same_as<std::expected<void, std::string>>;
-            }, "The root config must provide validate() const returning std::expected<void, std::string>");
-
-        auto location = locate_config(options, environment);
-        auto document = read_config(location);
-        substitute_runtime_variables(document, environment, location);
-        if (location.source == config_source::hard_wired && !options.overrides.empty())
+        template <typename Config>
+        Config load_config_value(const config_options& options,
+                                 const environment_lookup& environment,
+                                 const config_location& location)
         {
-            // C++ defaults provide the existing JSON targets for hard-wired overrides.
-            auto initial = detail::map_loaded_config<Config>(document, location);
+            static_assert(
+                requires(const Config& value) {
+                    { value.validate() } -> std::same_as<std::expected<void, std::string>>;
+                }, "The root config must provide validate() const returning std::expected<void, std::string>");
+
+            auto document = read_config(location);
+            substitute_runtime_variables(document, environment, location);
+            if (location.source == config_source::hard_wired && !options.overrides.empty())
+            {
+                // C++ defaults provide the existing JSON targets for hard-wired overrides.
+                auto initial = map_loaded_config<Config>(document, location, options.check_config);
+                try
+                {
+                    document = initial;
+                }
+                catch (const std::bad_alloc&)
+                {
+                    throw;
+                }
+                catch (const std::exception& error)
+                {
+                    throw config_error(config_stage::mapping, error.what(), location.path);
+                }
+            }
+            apply_config_overrides(
+                document,
+                options.overrides,
+                [](const nlohmann::json& candidate) { (void)candidate.template get<Config>(); },
+                location);
+            auto value = map_loaded_config<Config>(document, location, options.check_config);
+            std::expected<void, std::string> validation;
             try
             {
-                document = initial;
+                validation = std::as_const(value).validate();
             }
             catch (const std::bad_alloc&)
             {
@@ -145,32 +183,37 @@ export namespace nom::jcfg
             }
             catch (const std::exception& error)
             {
-                throw config_error(config_stage::mapping, error.what(), location.path);
+                throw config_error(config_stage::validation, error.what(), location.path);
             }
+            if (!validation)
+            {
+                throw config_error(config_stage::validation, validation.error(), location.path);
+            }
+            return value;
         }
-        apply_config_overrides(
-            document,
-            options.overrides,
-            [](const nlohmann::json& candidate) { (void)candidate.template get<Config>(); },
-            location);
-        auto value = detail::map_loaded_config<Config>(document, location);
-        std::expected<void, std::string> validation;
+    } // namespace detail
+
+    template <typename Config>
+    loaded_config<Config> load_config(const config_options& options = {},
+                                      const environment_lookup& environment = process_environment)
+    {
+        auto location = locate_config(options, environment);
         try
         {
-            validation = std::as_const(value).validate();
+            return {detail::load_config_value<Config>(options, environment, location), std::move(location)};
         }
-        catch (const std::bad_alloc&)
+        catch (const config_error& error)
         {
-            throw;
+            throw config_error(error, location.search_details);
         }
-        catch (const std::exception& error)
-        {
-            throw config_error(config_stage::validation, error.what(), location.path);
-        }
-        if (!validation)
-        {
-            throw config_error(config_stage::validation, validation.error(), location.path);
-        }
-        return {std::move(value), std::move(location)};
+    }
+
+    template <typename Config>
+    void print_config_check(std::ostream& output,
+                            config_options options,
+                            const environment_lookup& environment = process_environment)
+    {
+        options.check_config = true;
+        print_config_check(output, load_config<Config>(options, environment), options.check_mode);
     }
 } // namespace nom::jcfg

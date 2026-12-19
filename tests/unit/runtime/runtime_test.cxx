@@ -226,6 +226,50 @@ TEST_CASE("C++ initializers do not make required members optional", "[runtime]")
     CHECK_THAT(error.what(), ContainsSubstring("count"));
 }
 
+TEST_CASE("A check reports missing configuration when defaults cannot supply it", "[runtime][reporting]")
+{
+    fixture test;
+    test.options.check_config = true;
+    SECTION("bare check")
+    {
+    }
+    SECTION("an override still needs a source")
+    {
+        test.options.overrides = {{"/count", "9"}};
+    }
+    for (const auto mode :
+         {nom::jcfg::config_check_mode::full, nom::jcfg::config_check_mode::view, nom::jcfg::config_check_mode::silent})
+    {
+        test.options.check_mode = mode;
+        std::ostringstream output;
+        const auto error = capture_error(
+            [&] { nom::jcfg::print_config_check<required_config>(output, test.options, test.environment()); });
+        CHECK(output.str().empty());
+        CHECK(error.stage == nom::jcfg::config_stage::location);
+        CHECK_FALSE(error.file);
+        const std::string_view message = error.what();
+        CHECK(message.contains("no config file found"));
+        CHECK(message.contains("--config FILE"));
+        CHECK_FALSE(message.contains("key 'count'"));
+        CHECK_FALSE(message.contains("json.exception"));
+        CHECK(message.contains("Missing candidate: " + (test.directory / "bin/sample.json").string()) ==
+              (mode == nom::jcfg::config_check_mode::full));
+    }
+}
+
+TEST_CASE("An empty selected file still reports its missing field", "[runtime][reporting]")
+{
+    fixture test;
+    test.options.check_config = true;
+    test.write_config("{}");
+    const auto error =
+        capture_error([&] { nom::jcfg::load_config<required_config>(test.options, test.environment()); });
+    CHECK(error.stage == nom::jcfg::config_stage::mapping);
+    CHECK(error.file == test.options.config_file);
+    CHECK_THAT(error.what(), ContainsSubstring("Selected candidate: " + test.options.config_file->string()));
+    CHECK_THAT(error.what(), ContainsSubstring("count"));
+}
+
 TEST_CASE("final validation failures retain stage file and domain explanation", "[runtime]")
 {
     fixture test;
@@ -588,6 +632,27 @@ TEST_CASE("Config help describes aliases and output modes", "[runtime][arguments
     {
         CHECK(output.str().contains(term));
     }
+}
+
+TEST_CASE("Checking from options resolves the source and validates once", "[runtime][reporting]")
+{
+    fixture test;
+    test.write_config(R"({"label":"capture","lower":1,"upper":5})");
+    const auto file = test.options.config_file->string();
+    test.options.config_file.reset();
+    int lookups = 0;
+    std::ostringstream output;
+    nom::jcfg::print_config_check<app_config>(output,
+                                              test.options,
+                                              [&](std::string_view name) -> std::optional<std::string>
+                                              {
+                                                  CHECK(name == "NOM_CONFIG");
+                                                  ++lookups;
+                                                  return file;
+                                              });
+    CHECK(lookups == 1);
+    CHECK(app_config::validation_count == 1);
+    CHECK(output.str().contains("Selected candidate: " + file));
 }
 
 TEST_CASE("Check output uses the final typed config and does not reload or validate it again", "[runtime][reporting]")

@@ -48,20 +48,26 @@ int main(int argc, char** argv)
             nom::jcfg::print_config_help(std::cerr);
             return 1;
         }
-        const auto loaded = nom::jcfg::load_config<example::app_config>(arguments.options);
         if (arguments.options.check_config)
         {
-            nom::jcfg::print_config_check(std::cout, loaded, arguments.options.check_mode);
+            nom::jcfg::print_config_check<example::app_config>(std::cout, arguments.options);
             return 0;
         }
-        std::cout << "Config OK (" << nom::jcfg::config_source_name(loaded.location.source) << ')';
-        if (loaded.location.path)
+
+        const auto load_config = [&]
         {
-            std::cout << ": " << loaded.location.path->string();
-        }
-        std::cout << '\n';
-        // Real application services would be initialized here using loaded.value.
-        std::cout << "Application initialized; timeout: " << *loaded.value.timeout_s << " seconds\n";
+            auto loaded = nom::jcfg::load_config<example::app_config>(arguments.options);
+            std::cout << "Config OK (" << nom::jcfg::config_source_name(loaded.location.source) << ')';
+            if (loaded.location.path)
+            {
+                std::cout << ": " << loaded.location.path->string();
+            }
+            std::cout << '\n';
+            return std::move(loaded.value);
+        };
+        const auto config = load_config();
+        // Real application services would be initialized here using config.
+        std::cout << "Application initialized; timeout: " << *config.timeout_s << " seconds\n";
         return 0;
     }
     catch (const nom::jcfg::config_error& error)

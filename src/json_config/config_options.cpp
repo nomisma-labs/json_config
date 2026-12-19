@@ -121,6 +121,13 @@ namespace nom::jcfg
     {
     }
 
+    config_error::config_error(const config_error& cause, const std::string& search_details)
+        : std::runtime_error(search_details.empty() ? cause.what()
+                                                    : "Config lookup:\n" + search_details + cause.what()),
+          stage(cause.stage), file(cause.file), pointer(cause.pointer)
+    {
+    }
+
     std::optional<std::string> process_environment(std::string_view name)
     {
         if (name.empty() || name.find('\0') != std::string_view::npos || name.find('=') != std::string_view::npos)

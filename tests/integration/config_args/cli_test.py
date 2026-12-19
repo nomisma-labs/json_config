@@ -121,6 +121,36 @@ class config_args_example_tests(unittest.TestCase):
         self.assertIn("Config lookup:\n", result.stdout)
         self.assertNotIn("Hello, Alex!", result.stdout)
 
+    def test_bare_check_uses_the_default_greeting_without_a_file(self):
+        result = self.run_app("-k")
+        self.assertIn("Config OK (hard-wired)", result.stdout)
+        self.assertEqual(json.loads(result.stdout.split("Configuration:\n", 1)[1]), {"greeting": "Hello"})
+        self.assertEqual(result.stderr, "")
+
+    def test_failed_check_reports_only_the_lookup_that_ran(self):
+        missing = self.directory / "missing.json"
+        self.environment["NOM_CONFIG"] = str(self.config)
+        for mode in ("full", "view", "silent"):
+            with self.subTest(mode=mode):
+                result = self.run_app("-k", mode, "-c", missing, success=False)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(f"Config location [{missing}]", result.stderr)
+                self.assertNotIn("NOM_CONFIG", result.stderr)
+                self.assertNotIn("Config OK", result.stderr)
+                if mode == "full":
+                    self.assertTrue(result.stderr.startswith(f"Config lookup:\n  --config: {missing}\n"))
+                else:
+                    self.assertNotIn("Config lookup:", result.stderr)
+
+    def test_full_check_keeps_the_selection_on_validation_failure(self):
+        result = self.run_app("-k", "-c", self.config, "--set", "/greeting=", success=False)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(f"Selected candidate: {self.config}", result.stderr)
+        self.assertIn("Config validation", result.stderr)
+        self.assertIn("greeting must not be empty", result.stderr)
+        self.assertNotIn("Config OK", result.stderr)
+
     def test_unknown_check_mode_precedes_config_loading(self):
         result = self.run_app("-c", self.directory / "missing.json", "--check-config=brief", success=False)
         self.assertIn("Config arguments", result.stderr)

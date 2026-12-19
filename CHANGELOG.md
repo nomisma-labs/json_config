@@ -6,6 +6,15 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-20
+
+- Add `print_config_check<Config>(output, options)` to check a config directly from
+  parsed options. The overload for an already loaded config remains available.
+- Show the lookup steps when a full check fails. If no file is found and C++
+  defaults cannot supply required fields, explain how to select a config file.
+- Update all three examples to check before startup and keep only the validated
+  config value after loading.
+
 ## [0.9.4] - 2026-12-13
 
 - Move Markdown link definitions to the end of each document and sync the shared kit from
