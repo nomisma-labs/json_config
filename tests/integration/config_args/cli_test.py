@@ -99,7 +99,7 @@ class config_args_example_tests(unittest.TestCase):
             "--config", self.config, "--name", "Alex", "--verbose",
             "--set", "/greeting=Hi", "--check-config",
         )
-        self.assertIn(f"Config OK (command line): {self.config}\n", result.stdout)
+        self.assertIn(f"Config OK (command_line): {self.config}\n", result.stdout)
         self.assertEqual(json.loads(result.stdout.split("Configuration:\n", 1)[1]), {"greeting": "Hi"})
         self.assertNotIn("Greeting count:", result.stdout)
         self.assertNotIn("Hi, Alex!", result.stdout)
@@ -123,7 +123,7 @@ class config_args_example_tests(unittest.TestCase):
 
     def test_bare_check_uses_the_default_greeting_without_a_file(self):
         result = self.run_app("-k")
-        self.assertIn("Config OK (hard-wired)", result.stdout)
+        self.assertIn("Config OK (hard_wired)", result.stdout)
         self.assertEqual(json.loads(result.stdout.split("Configuration:\n", 1)[1]), {"greeting": "Hello"})
         self.assertEqual(result.stderr, "")
 

@@ -58,7 +58,7 @@ class config_workflow_example_tests(unittest.TestCase):
                 config = self.config_path(section)
                 result = self.run_app("--config", config)
                 self.assertEqual(result.stdout,
-                                 f"Config OK (command line): {config}\n"
+                                 f"Config OK (command_line): {config}\n"
                                  f"Application initialized; timeout: {timeout} seconds\n")
 
     def test_check_config_exits_before_application_initialization(self):
@@ -66,7 +66,7 @@ class config_workflow_example_tests(unittest.TestCase):
             with self.subTest(section=section):
                 config = self.config_path(section)
                 result = self.run_app("--config", config, "--check-config")
-                self.assertIn(f"Config OK (command line): {config}\n", result.stdout)
+                self.assertIn(f"Config OK (command_line): {config}\n", result.stdout)
                 self.assertIn(f"Selected candidate: {config}\n", result.stdout)
                 expected = json.loads(config.read_text(encoding="utf-8"))
                 expected["interface_name"] = None

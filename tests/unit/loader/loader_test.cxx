@@ -173,7 +173,7 @@ TEST_CASE("Runtime substitution supports whitespace and escaped pointer diagnost
     }
     catch (const config_error& error)
     {
-        REQUIRE(error.stage == config_stage::substitution);
+        REQUIRE(error.stage == config_stage::runtime_substitution);
         REQUIRE(error.file == location.path);
         REQUIRE(error.pointer == "/a~1b~0c/0");
         REQUIRE_THAT(error.what(), Catch::Matchers::ContainsSubstring("MISSING"));

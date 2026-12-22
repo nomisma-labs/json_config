@@ -71,7 +71,7 @@ class md_capture_tests(unittest.TestCase):
             with self.subTest(section=snapshot.parent.name):
                 config = self.generated / snapshot.relative_to(expected_configs)
                 result = self.run_app(config, "--check-config")
-                self.assertIn(f"Config OK (command line): {config}\n", result.stdout)
+                self.assertIn(f"Config OK (command_line): {config}\n", result.stdout)
                 expected = json.loads(snapshot.read_text(encoding="utf-8"))
                 expected["log"].setdefault("file", None)
                 self.assertEqual(json.loads(result.stdout.split("Configuration:\n", 1)[1]), expected)

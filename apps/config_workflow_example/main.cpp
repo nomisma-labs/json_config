@@ -57,7 +57,7 @@ int main(int argc, char** argv)
         const auto load_config = [&]
         {
             auto loaded = nom::jcfg::load_config<example::app_config>(arguments.options);
-            std::cout << "Config OK (" << nom::jcfg::config_source_name(loaded.location.source) << ')';
+            std::cout << "Config OK (" << loaded.location.source << ')';
             if (loaded.location.path)
             {
                 std::cout << ": " << loaded.location.path->string();

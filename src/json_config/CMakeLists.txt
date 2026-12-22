@@ -8,10 +8,10 @@ else()
 endif()
 
 nom_lib(json_config IMPORT_STD
-    MODULES json_config.cppm config_mapping.cppm config_runtime.cppm
+    MODULES json_config.cppm config_mapping.cppm config_runtime.cppm raw_config.cppm
     SOURCES config_options.cpp config_locator.cpp config_loader.cpp ${json_config_os_source}
     HEADERS config.h nlohmann_json.h
-    PUBLIC_DEPS nom::config_types nlohmann_json::nlohmann_json
+    PUBLIC_DEPS nom::base_headers nom::config_types nlohmann_json::nlohmann_json
     PRIVATE_DEPS Boost::program_options)
 
 # Keep diagnostic paths available in our converters and source/package consumers.

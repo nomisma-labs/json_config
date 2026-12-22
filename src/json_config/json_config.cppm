@@ -11,6 +11,7 @@ import std;
 
 export import nom.config_types;
 export import :mapping;
+export import :raw_config;
 export import :runtime;
 
 export namespace nom::jcfg
@@ -125,7 +126,7 @@ export namespace nom::jcfg
             {
                 output << "Config lookup:\n" << loaded.location.search_details;
             }
-            output << "Config OK (" << config_source_name(loaded.location.source) << ')';
+            output << "Config OK (" << loaded.location.source << ')';
             if (loaded.location.path)
             {
                 output << ": " << loaded.location.path->string();

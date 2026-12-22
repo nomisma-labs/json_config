@@ -6,6 +6,16 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-22
+
+- Add `nom::jcfg::raw_config` to preserve a JSON section until its owner calls
+  `get<T>()`. Config mappings can retain sections with different concrete types.
+- Generate stage and source names with `NOM_ENUM`. Replace `config_stage_name` and
+  `config_source_name` with `enum_to_string` or stream the enum directly.
+  Rename `substitution` to `runtime_substitution`, `environment_file` to
+  `NOM_CONFIG` and `search_directory` to `NOM_CONFIG_DIR`. CLI diagnostics now
+  use the enum spellings, including `command_line`, `executable_directory` and `hard_wired`.
+
 ## [0.10.0] - 2026-12-20
 
 - Add `print_config_check<Config>(output, options)` to check a config directly from

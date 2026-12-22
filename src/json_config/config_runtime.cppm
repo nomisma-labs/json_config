@@ -3,6 +3,7 @@
 
 module;
 
+#include <base/util/enum.h>
 #include <nlohmann/json_fwd.hpp>
 
 export module nom.json_config:runtime;
@@ -11,29 +12,11 @@ import std;
 
 export namespace nom::jcfg
 {
-    enum class config_stage
-    {
-        arguments,
-        location,
-        reading,
-        parsing,
-        substitution,
-        overrides,
-        mapping,
-        validation
-    };
+    NOM_ENUM(
+        config_stage, int, arguments, location, reading, parsing, runtime_substitution, overrides, mapping, validation)
 
-    enum class config_source
-    {
-        command_line,
-        environment_file,
-        executable_directory,
-        search_directory,
-        hard_wired
-    };
-
-    std::string_view config_stage_name(config_stage stage) noexcept;
-    std::string_view config_source_name(config_source source) noexcept;
+    // NOLINTNEXTLINE(readability-identifier-naming) Match the environment variable names in diagnostics.
+    NOM_ENUM(config_source, int, command_line, NOM_CONFIG, executable_directory, NOM_CONFIG_DIR, hard_wired)
 
     class config_error : public std::runtime_error
     {

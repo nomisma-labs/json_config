@@ -134,7 +134,7 @@ namespace nom::jcfg
         if (const auto file = environment("NOM_CONFIG"))
         {
             record("NOM_CONFIG", *file);
-            return *select(absolute_config_path(*file), config_source::environment_file, true);
+            return *select(absolute_config_path(*file), config_source::NOM_CONFIG, true);
         }
         record("NOM_CONFIG", "not set");
 
@@ -162,7 +162,7 @@ namespace nom::jcfg
                 record("Search directory", search_directory.string());
                 for (const auto& candidate : {search_directory / filename, search_directory / key / filename})
                 {
-                    if (const auto selected = select(candidate, config_source::search_directory, false))
+                    if (const auto selected = select(candidate, config_source::NOM_CONFIG_DIR, false))
                     {
                         return *selected;
                     }

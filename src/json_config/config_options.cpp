@@ -11,48 +11,6 @@ import std;
 
 namespace nom::jcfg
 {
-    std::string_view config_stage_name(config_stage stage) noexcept
-    {
-        switch (stage)
-        {
-        case config_stage::arguments:
-            return "arguments";
-        case config_stage::location:
-            return "location";
-        case config_stage::reading:
-            return "reading";
-        case config_stage::parsing:
-            return "parsing";
-        case config_stage::substitution:
-            return "runtime substitution";
-        case config_stage::overrides:
-            return "overrides";
-        case config_stage::mapping:
-            return "mapping";
-        case config_stage::validation:
-            return "validation";
-        }
-        return "unknown";
-    }
-
-    std::string_view config_source_name(config_source source) noexcept
-    {
-        switch (source)
-        {
-        case config_source::command_line:
-            return "command line";
-        case config_source::environment_file:
-            return "NOM_CONFIG";
-        case config_source::executable_directory:
-            return "executable directory";
-        case config_source::search_directory:
-            return "NOM_CONFIG_DIR";
-        case config_source::hard_wired:
-            return "hard-wired";
-        }
-        return "unknown";
-    }
-
     namespace
     {
         std::string error_message(config_stage stage,
@@ -60,7 +18,7 @@ namespace nom::jcfg
                                   const std::optional<std::filesystem::path>& file,
                                   const std::string& pointer)
         {
-            std::string result = "Config " + std::string(config_stage_name(stage));
+            std::string result = "Config " + std::string(enum_to_string(stage));
             if (file)
             {
                 result += " [" + file->string() + "]";

@@ -13,6 +13,10 @@ namespace runtime_fixture
 {
     using namespace nom::cfg_types;
 
+    static_assert(enum_to_string(nom::jcfg::config_stage::runtime_substitution) == "runtime_substitution");
+    static_assert(enum_to_string(nom::jcfg::config_source::NOM_CONFIG) == "NOM_CONFIG");
+    static_assert(enum_to_string(nom::jcfg::config_source::NOM_CONFIG_DIR) == "NOM_CONFIG_DIR");
+
     struct app_config
     {
         cfg_string label;
@@ -179,7 +183,8 @@ TEST_CASE("missing runtime variable fails before an override can replace it", "[
     test.write_config(R"({"label":"{jcfg:run-var ABSENT}","lower":1,"upper":5})");
     test.options.overrides = {{"/label", "replacement"}};
     const auto error = capture_error([&] { nom::jcfg::load_config<app_config>(test.options, test.environment()); });
-    CHECK(error.stage == nom::jcfg::config_stage::substitution);
+    CHECK(error.stage == nom::jcfg::config_stage::runtime_substitution);
+    CHECK_THAT(error.what(), ContainsSubstring("Config runtime_substitution"));
     CHECK(error.file == test.options.config_file);
     CHECK(error.pointer == "/label");
     CHECK_THAT(error.what(), ContainsSubstring("ABSENT"));
@@ -676,7 +681,7 @@ TEST_CASE("Check output uses the final typed config and does not reload or valid
     nom::jcfg::print_config_check(full, loaded);
     CHECK(full.str().contains("Config lookup:\n"));
     CHECK(full.str().contains("Selected candidate: " + test.options.config_file->string()));
-    CHECK(full.str().contains("Config OK (command line): " + test.options.config_file->string()));
+    CHECK(full.str().contains("Config OK (command_line): " + test.options.config_file->string()));
     CHECK(full.str().ends_with("Configuration:\n" + view.str()));
 
     std::ostringstream silent;
@@ -694,7 +699,7 @@ TEST_CASE("Check output includes hard-wired defaults and their overrides", "[run
     std::ostringstream output;
     nom::jcfg::print_config_check(output, loaded);
     CHECK(output.str().contains("Fallback: no config file found; using C++ defaults"));
-    CHECK(output.str().contains("Config OK (hard-wired)\n"));
+    CHECK(output.str().contains("Config OK (hard_wired)\n"));
     const auto start = output.str().find("Configuration:\n");
     REQUIRE(start != std::string::npos);
     const auto document =

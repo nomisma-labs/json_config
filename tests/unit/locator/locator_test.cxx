@@ -99,7 +99,7 @@ TEST_CASE("Environment file precedes automatic config lookup", "[locator]")
     const auto result =
         locate_config(options, environment({{"NOM_CONFIG", selected.string()}, {"NOM_CONFIG_DIR", ""}}));
     CHECK(result.path == selected);
-    CHECK(result.source == config_source::environment_file);
+    CHECK(result.source == config_source::NOM_CONFIG);
 }
 
 TEST_CASE("Explicit config failures never fall through", "[locator]")
@@ -153,7 +153,7 @@ TEST_CASE("Relative explicit filenames use the working directory", "[locator]")
         const auto result = locate_config(options, environment({{"NOM_CONFIG", relative.string()}}));
         REQUIRE(result.path);
         CHECK(fs::equivalent(*result.path, selected));
-        CHECK(result.source == config_source::environment_file);
+        CHECK(result.source == config_source::NOM_CONFIG);
     }
 }
 
@@ -208,7 +208,7 @@ TEST_CASE("Search directories support generated and collected config layouts", "
     }
     const auto result = locate_config(options, environment({{"NOM_CONFIG_DIR", (temporary.path / "config").string()}}));
     CHECK(result.path == selected);
-    CHECK(result.source == config_source::search_directory);
+    CHECK(result.source == config_source::NOM_CONFIG_DIR);
 }
 
 TEST_CASE("Relative search paths are based on the executable directory", "[locator]")
@@ -219,7 +219,7 @@ TEST_CASE("Relative search paths are based on the executable directory", "[locat
     const auto result = locate_config(options, environment({{"NOM_CONFIG_DIR", "../config"}}));
     REQUIRE(result.path);
     CHECK(fs::equivalent(*result.path, selected));
-    CHECK(result.source == config_source::search_directory);
+    CHECK(result.source == config_source::NOM_CONFIG_DIR);
 }
 
 TEST_CASE("Search directories retain order and skip missing candidates", "[locator]")

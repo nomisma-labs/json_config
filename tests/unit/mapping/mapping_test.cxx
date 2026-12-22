@@ -120,7 +120,32 @@ namespace mapping_fixture
 
     NOM_JCONFIG(container_config, endpoints, quantities, priorities, ports)
 
+    struct deferred_config
+    {
+        cfg_map<nom::jcfg::raw_config> sections;
+    };
+
+    NOM_JCONFIG(deferred_config, sections)
 } // namespace mapping_fixture
+
+TEST_CASE("raw config owns each JSON section and defers mapping until get", "[mapping]")
+{
+    using nlohmann::json;
+    using namespace mapping_fixture;
+
+    const json original{
+        {"sections", {{"server", {{"address", "primary"}, {"extra", {1, 2}}}}, {"client", {{"port", "bad"}}}}}};
+    auto document = original;
+    const auto config = document.get<deferred_config>();
+    document.clear();
+
+    const auto server = config.sections.at("server").get<endpoint>();
+    CHECK(server.address == "primary");
+    CHECK(*server.timeout_s == 5);
+    CHECK_THROWS_AS(config.sections.at("client").get<port_config>(), json::type_error);
+    CHECK(json(config) == original);
+    CHECK(json(nom::jcfg::raw_config{}) == json::object());
+}
 
 TEST_CASE("defaulted scalars use native JSON conversion and retain null defaults", "[mapping]")
 {

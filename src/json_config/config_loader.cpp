@@ -61,7 +61,7 @@ namespace nom::jcfg
                 if (name_start == text.size() || !is_placeholder_space(text[name_start]))
                 {
                     throw config_error(
-                        config_stage::substitution, "malformed runtime placeholder", location.path, pointer);
+                        config_stage::runtime_substitution, "malformed runtime placeholder", location.path, pointer);
                 }
                 while (name_start < text.size() && is_placeholder_space(text[name_start]))
                 {
@@ -75,13 +75,13 @@ namespace nom::jcfg
                 if (end == name_start || end == text.size() || text[end] != '}')
                 {
                     throw config_error(
-                        config_stage::substitution, "malformed runtime placeholder", location.path, pointer);
+                        config_stage::runtime_substitution, "malformed runtime placeholder", location.path, pointer);
                 }
                 const auto name = std::string_view(text).substr(name_start, end - name_start);
                 const auto value = environment(name);
                 if (!value)
                 {
-                    throw config_error(config_stage::substitution,
+                    throw config_error(config_stage::runtime_substitution,
                                        "unset runtime environment variable '" + std::string(name) + "'",
                                        location.path,
                                        pointer);
