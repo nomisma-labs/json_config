@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-29
+
+- Support executable-relative config lookup on macOS, including launches through symlinks.
+- Use `base` v0.11.2 for portable UTC timestamp parsing.
+
 ## [0.11.0] - 2026-12-22
 
 - Add `nom::jcfg::raw_config` to preserve a JSON section until its owner calls
