@@ -81,6 +81,15 @@ class config_workflow_example_tests(unittest.TestCase):
         self.assertIn("Config key: config_workflow_example\n", result.stdout)
         self.assertEqual(json.loads(result.stdout.split("Configuration:\n", 1)[1])["timeout_s"], 30)
 
+    def test_config_lookup_resolves_the_executable_through_a_symlink(self):
+        target = Path(self.executable).resolve()
+        self.executable = self.directory / "alias"
+        self.executable.symlink_to(target)
+        self.environment["NOM_CONFIG_DIR"] = str(self.generated / "dev")
+        result = self.run_app("--check-config")
+        self.assertIn(f"Executable: {target}\n", result.stdout)
+        self.assertIn(f"Config OK (NOM_CONFIG_DIR): {self.config_path('dev')}\n", result.stdout)
+
     def test_view_normalizes_runtime_values_overrides_and_cpp_defaults(self):
         config = self.directory / "runtime.json"
         document = {"endpoint": "{jcfg:run-var TEST_ENDPOINT}", "timeout_s": 1, "unused": "ignored"}

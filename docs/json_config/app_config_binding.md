@@ -45,10 +45,11 @@ The locator does not automatically choose between `dev`, `ci`, and `prod` sectio
 
 The caller can supply the resolved executable path through
 `config_options::executable_path`. Otherwise, `current_executable_path()` obtains
-it through a library-local OS utility; `argv[0]` alone may be a bare command name.
-The private boundary is `src/json_config/util/os.h`, with its Linux implementation
-selected by CMake. When a common core OS library is available, move that operation
-there and keep the config locator calling the same boundary.
+it through a library-local OS utility because `argv[0]` may be a bare command name.
+CMake selects the implementation of `src/json_config/util/os.h` for Linux or macOS.
+Linux reads `/proc/self/exe`. On macOS the utility resolves the path returned by
+`_NSGetExecutablePath`. Launching through a symlink uses the target executable's
+directory for config lookup on both platforms.
 
 When two or more variants of an app (e.g. `mm_strategy` and `mm_strategy_perf`)
 use the same config (`mm_strategy.json`), they can override `<key>` for automatic

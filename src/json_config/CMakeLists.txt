@@ -3,6 +3,8 @@
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(json_config_os_source util/os_linux.cpp)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set(json_config_os_source util/os_darwin.cpp)
 else()
     message(FATAL_ERROR "json_config executable discovery is not implemented for ${CMAKE_SYSTEM_NAME}")
 endif()
@@ -17,4 +19,4 @@ nom_lib(json_config IMPORT_STD
 # Keep diagnostic paths available in our converters and source/package consumers.
 target_compile_definitions(json_config PUBLIC JSON_DIAGNOSTICS=1)
 
-nom_install_package(TARGETS json_config DEPENDENCIES "base 0.11.1" nlohmann_json Boost)
+nom_install_package(TARGETS json_config DEPENDENCIES "base 0.11.2" nlohmann_json Boost)
